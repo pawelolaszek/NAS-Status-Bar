@@ -7,7 +7,7 @@ struct ContentView: View {
     @State private var showSettings: Bool = false
     
     var body: some View {
-        VStack(spacing: 16) {
+        VStack(spacing: 14) {
             // Header: Status Light & Server Name
             HStack(alignment: .center, spacing: 12) {
                 // Status Light (Amber or Green)
@@ -51,14 +51,53 @@ struct ContentView: View {
                         }
                     }
                 } label: {
-                    Image(systemName: showSettings ? "chevron.up.circle.fill" : "gearshape")
-                        .font(.system(size: 15))
-                        .foregroundStyle(.secondary)
+                    HStack(spacing: 4) {
+                        Image(systemName: showSettings ? "chevron.up.circle.fill" : "gearshape.fill")
+                            .font(.system(size: 14))
+                        Text(showSettings ? "Done" : "Settings")
+                            .font(.caption2)
+                            .fontWeight(.medium)
+                    }
+                    .padding(.horizontal, 8)
+                    .padding(.vertical, 4)
+                    .background(Color(nsColor: .separatorColor).opacity(0.15))
+                    .cornerRadius(12)
                 }
                 .buttonStyle(.plain)
-                .help("Settings")
+                .help("Configure Server Address")
             }
-            .padding(.horizontal, 4)
+            .padding(.horizontal, 2)
+            
+            // Server Address Quick Info (when settings not expanded)
+            if !showSettings {
+                Button {
+                    withAnimation {
+                        serverAddress = manager.serverURLString
+                        showSettings = true
+                    }
+                } label: {
+                    HStack(spacing: 5) {
+                        Image(systemName: "network")
+                            .font(.caption2)
+                            .foregroundStyle(.secondary)
+                        Text(manager.serverURLString)
+                            .font(.system(size: 11, design: .monospaced))
+                            .foregroundStyle(.secondary)
+                            .lineLimit(1)
+                            .truncationMode(.middle)
+                        Spacer()
+                        Image(systemName: "pencil")
+                            .font(.caption2)
+                            .foregroundStyle(.tertiary)
+                    }
+                    .padding(.horizontal, 8)
+                    .padding(.vertical, 5)
+                    .background(Color(nsColor: .controlBackgroundColor).opacity(0.6))
+                    .cornerRadius(6)
+                }
+                .buttonStyle(.plain)
+                .help("Click to edit server address")
+            }
             
             // Big Hero Toggle Button
             VStack(spacing: 8) {
@@ -131,7 +170,7 @@ struct ContentView: View {
                     Text("NAS Configuration")
                         .font(.caption)
                         .fontWeight(.bold)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(.primary)
                     
                     VStack(alignment: .leading, spacing: 4) {
                         Text("SMB Server URL:")
@@ -139,20 +178,24 @@ struct ContentView: View {
                             .foregroundStyle(.secondary)
                         
                         HStack {
-                            TextField("smb://hostname/share", text: $serverAddress)
+                            TextField("smb://10.0.0.86/NASFiles", text: $serverAddress)
                                 .textFieldStyle(.roundedBorder)
                                 .font(.system(size: 11, design: .monospaced))
+                                .onSubmit {
+                                    saveAddress()
+                                }
                             
                             Button("Save") {
-                                manager.serverURLString = serverAddress
-                                withAnimation {
-                                    showSettings = false
-                                }
+                                saveAddress()
                             }
-                            .buttonStyle(.bordered)
+                            .buttonStyle(.borderedProminent)
                             .controlSize(.small)
                             .disabled(serverAddress.trimmingCharacters(in: .whitespaces).isEmpty)
                         }
+                        
+                        Text("Example: smb://192.168.1.100/ShareName")
+                            .font(.system(size: 9.5))
+                            .foregroundStyle(.tertiary)
                     }
                     
                     Toggle("Show drive icon next to status light", isOn: $manager.showDriveIcon)
@@ -193,9 +236,18 @@ struct ContentView: View {
             }
         }
         .padding(14)
-        .frame(width: 290)
+        .frame(width: 300)
         .onAppear {
             serverAddress = manager.serverURLString
+        }
+    }
+    
+    private func saveAddress() {
+        let trimmed = serverAddress.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return }
+        manager.serverURLString = trimmed
+        withAnimation {
+            showSettings = false
         }
     }
 }

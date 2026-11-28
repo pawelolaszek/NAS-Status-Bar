@@ -1,0 +1,15 @@
+# Xcode & macOS
+.DS_Store
+build/
+Build/
+DerivedData/
+*.ipa
+*.dSYM.zip
+*.dSYM
+*.zip
+
+# Xcode user data
+xcuserdata/
+*.xcuserstate
+*.xcscmblueprint
+*.xccheckout
